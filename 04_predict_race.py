@@ -4,6 +4,7 @@ STEP 4: Predict who is most likely to DNF in the upcoming race.
 Run it two ways:
     python 04_predict_race.py              (before qualifying: no grid yet)
     python 04_predict_race.py grid.csv     (after Saturday's qualifying)
+    python 04_predict_race.py grid.csv other_race.json   (use a race file other than race.json)
 
 The first run also writes grid_template.csv listing the driver codes, so you
 only have to fill in the starting positions.
@@ -23,7 +24,8 @@ from features import FEATURES, add_features, add_label
 
 # ----------------------------------------------------------- race settings
 # The race itself is described in race.json, so you never need to edit this script.
-with open("race.json") as f:
+RACE_FILE = sys.argv[2] if len(sys.argv) > 2 else "race.json"   # optional 2nd argument
+with open(RACE_FILE) as f:
     race_cfg = json.load(f)
 SEASON = race_cfg["season"]
 RACE_NAME = race_cfg["race_name"]

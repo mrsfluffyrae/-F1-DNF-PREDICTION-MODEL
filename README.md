@@ -13,7 +13,11 @@ Built around the modern turbo-hybrid and current regulation eras, it can generat
 | Grand Prix | Pre-Race Prediction | Post-Race Verification | Status |
 | :--- | :--- | :--- | :--- |
 | **Mexico City GP** | [`mexico_dnf_predictions.csv`](mexico_dnf_predictions.csv) | [`mexico_comparison.csv`](mexico_comparison.csv) | Completed |
-| **São Paulo GP** | [`brazil_dnf_predictions.csv`](brazil_dnf_predictions.csv) | *Post-race verification* | Forecast Locked (Pre-Race Tagged) |
+| **São Paulo GP** | [`brazil_dnf_predictions.csv`](brazil_dnf_predictions.csv) | [`brazil_comparison.csv`](brazil_comparison.csv) | Completed (forecast tagged pre-race) |
+| **Las Vegas GP** | None | None | Not predicted (missed the window) |
+| **Qatar GP** | [`qatar_dnf_predictions.csv`](qatar_dnf_predictions.csv) | *Pending* | Race result pending |
+
+> **About Las Vegas:** I didn't make a forecast for the Las Vegas GP. I'm leaving the gap visible instead of back-filling it, because a prediction made after the result isn't a prediction.
 
 ---
 
@@ -32,7 +36,7 @@ Built around the modern turbo-hybrid and current regulation eras, it can generat
 03_train_model.py       ──► Trains Logistic Regression and Gradient Boosting, tests on later seasons
         │
         ▼
-04_predict_race.py      ──► Scores the next race using grid.csv
+04_predict_race.py      ──► Scores the next race using a grid file and race.json
         │
         ▼
 05_compare_results.py   ──► After the race: prediction vs what actually happened
@@ -71,7 +75,7 @@ Every rolling metric incorporates a strict `.shift(1)` offset to exclude the tar
 
 - **Temporal Validation Split:** Trained on 2014–2022 and evaluated out-of-sample on 2023–2026. Random K-fold splitting is deliberately avoided to prevent lookahead bias.
 - **Model Architectures:**
-  - **Logistic Regression:** Transparent, well-calibrated baseline for continuous risk estimation.
+  - **Logistic Regression:** Transparent baseline for continuous risk estimation. Its probabilities line up well with observed rates (see calibration below).
   - **Gradient Boosting (`HistGradientBoostingClassifier`):** Constrained shallow boosting suited for tabular datasets with limited row volume.
   - Final race forecasts blend both models using an unweighted ensemble average.
 - **Evaluation Criteria:** Prioritizes **Log Loss** and **Brier Score** (probability calibration) alongside **PR-AUC** and **ROC-AUC** (relative risk discrimination). Raw classification accuracy is avoided due to severe class imbalance (~14–18% DNF base rate).
@@ -151,6 +155,26 @@ Pre-race predictions generated prior to the start of the race at Interlagos:
 - **Expected number of DNFs this race (sum of probabilities):** `3.3`
 - **Historical field baseline:** `3.7`
 
+### Actual Race Outcome
+
+Norris won from pole in a wet-dry-wet race, ahead of Verstappen (who recovered from 21st) and Hadjar. Only **two drivers failed to take the flag**: Stroll retired mid-race with a battery issue, and Bottas never started after his Cadillac was wheeled off the grid with a problem.
+
+| Risk Rank (of 22) | Driver | Predicted Risk | Actual Outcome |
+| :---: | :--- | :---: | :--- |
+| **1** | PER | 31% | Finished |
+| **2** | BOT | 29% | **Did not start** (car issue before the race) |
+| **3** | STR | 25% | **DNF** (battery issue) |
+| **4** | ALO | 20% | Finished (P12) |
+| **9** | VER | 16% | Finished (P2, from 21st on the grid) |
+| **11** | HAM | 15% | Finished (P9, from 20th on the grid) |
+
+- **Two of the model's top three riskiest drivers did not finish** (Bottas and Stroll), while Pérez at number one did.
+- The model expected 3.3 failures to finish against 2 actual (1 retirement and 1 non-start). That's the opposite miss from Mexico, where it expected 3.2 and saw 5. Single races swing both ways, which is why one race proves little either way.
+- **Verstappen and Hamilton were probably overrated.** Both start at the back because of engine penalties, not slow or fragile cars, and the model only sees the grid slot. They finished 2nd and 9th.
+- The model can't see weather, so the wet conditions weren't part of the forecast, and the race turned out calmer than the number suggested.
+
+> **Grid note:** The grid fed to the model was the *provisional* one. The FIA's final grid also added ten-place penalties for Lindblad and Bortoleto, so several starting slots were off by a few places (Stroll, for example, started 16th, not the 17th used). The forecast was left unrevised.
+
 ---
 
 ## 🇲🇽 Case Study: 2026 Mexico City Grand Prix
@@ -186,7 +210,7 @@ Verstappen won, Hamilton placed second, and Antonelli finished third. Five drive
 - The model projected 3.2 retirements vs. 5 actual DNFs, underestimating late-race incident density.
 - Full per-driver breakdown is preserved in [`mexico_comparison.csv`](mexico_comparison.csv).
 
-> **A mistake worth owning:** The grid fed into the model included a manual entry error: Liam Lawson started from the pit lane due to a qualifying penalty but was input as 9th, shifting grid spots down by one for cars behind him. The pre-race forecast was preserved without revision to maintain integrity.
+> **A mistake worth owning:** The grid fed into the model included a manual entry error: Liam Lawson started from the pit lane due to a qualifying disqualification but was input as 9th, shifting grid spots down by one for cars behind him. The pre-race forecast was preserved without revision to maintain integrity.
 
 ---
 
@@ -194,13 +218,14 @@ Verstappen won, Hamilton placed second, and Antonelli finished third. Five drive
 
 | Problem | Root Cause | Fix Applied |
 | :--- | :--- | :--- |
-| **FastF1 authentication requirement** | FastF1 API began requiring credentials for high-tier telemetry | Switched ingest pipeline to the open **Jolpica-F1** API. |
-| **Jolpica `HTTP 429: Too Many Requests`** | Pipeline sent sequential single-race calls too rapidly | Switched to full-season batch queries, implemented exponential backoff, and added local caching. |
-| **Missing dataset rows (~1,679 rows initially)** | Silent failures on rate-limited endpoints caused missing rounds | Implemented strict completeness checks ensuring each season fetches expected rounds before saving. |
-| **Lapped cars categorized as DNFs** | Rule logic misclassified non-lead-lap finishers as non-classified | Refined parser: `Lapped`, `+1 Lap`, `+2 Laps`, etc., evaluate strictly as finished (`0`). |
-| **Data leakage (lookahead bias)** | Feature extraction used aggregated season statistics containing future outcomes | Enforced `.shift(1)` across all rolling metrics and computed constructor stats at the race level before assigning to drivers. |
-| **Driver substitute edge cases** | Roster changes (e.g., reserve drivers) broke static driver lookups | Ingested `grid.csv` mapping and assigned unknown rookie entries a teammate baseline via `same_team_as`. |
-| **Overwritten local predictions** | Naming collisions in iterative prediction runs | Standardized explicit race-scoped output filenames (`grid_brazil.csv`, `brazil_dnf_predictions.csv`). |
+| **FastF1 authentication requirement** | FastF1 began requiring an F1 TV subscription for most of its data | Switched ingest pipeline to the open **Jolpica-F1** API. |
+| **Jolpica `HTTP 429: Too Many Requests`** | Pipeline sent sequential single-race calls too rapidly | Switched to full-season batch queries, added pauses and retries with longer waits, and saved finished seasons to disk. |
+| **Missing dataset rows (~1,679 rows initially)** | Silent failures on rate-limited endpoints caused missing rounds | Seasons are now saved only when fully downloaded, and the script prints races per season (about 16–24) as a completeness check. |
+| **Lapped cars categorized as DNFs** | Rule logic only recognised `+1 Lap` style statuses, so `Lapped` counted as a non-finish | Refined parser: `Lapped`, `+1 Lap`, `+2 Laps`, etc., evaluate strictly as finished (`0`). |
+| **Data leakage (lookahead bias) risk** | Features built from results could include the race being predicted | Enforced `.shift(1)` across all rolling metrics and averaged constructor stats per race before assigning to drivers. |
+| **Driver substitute edge cases** | The line-up was taken from the previous race, so stand-ins (e.g. Hirakawa for Ocon) were missed | The grid file now decides who races, and a driver with no history inherits a teammate's team via `same_team_as`. |
+| **Overwritten local predictions** | Output filename was hard-coded to one race | Race settings moved to `race.json`, and every race writes its own `<prefix>_dnf_predictions.csv`. |
+| **Provisional grids** | Grids published after qualifying can change when the FIA confirms penalties | Check the final grid on formula1.com before running, and disclose any mismatch (see the Mexico and São Paulo notes). |
 
 ---
 
@@ -209,31 +234,42 @@ Verstappen won, Hamilton placed second, and Antonelli finished third. Five drive
 ```bash
 # Clone the repository
 git clone https://github.com/mrsfluffyrae/-F1-DNF-PREDICTION-MODEL.git
-cd -F1-DNF-PREDICTION-MODEL
+cd ./-F1-DNF-PREDICTION-MODEL      # the ./ is needed because the folder name starts with a dash
 
 # Setup virtual environment
 python3 -m venv f1env
 source f1env/bin/activate
 pip install pandas scikit-learn requests matplotlib
 
-# Execute the pipeline
+# Build the dataset and test the models
 python 01_fetch_data.py              # Download historical results via Jolpica
 python 02_build_features.py          # Compile features and DNF target labels
 python 03_train_model.py             # Train models & evaluate baseline metrics
-python 04_predict_race.py grid.csv   # Generate pre-race DNF risk predictions
-python 05_compare_results.py         # Post-race verification and metric logging
 ```
 
-### `grid.csv` Format
+### Predict a race
+
+1. Edit `race.json` (race name, date, `circuit_id`, output `prefix`, and `expected_last_round`), or copy one of the `race_*.json` files over it.
+2. Create a grid file with the **final, FIA-confirmed** grid (format below).
+3. Run the prediction, then compare it with the result after the race:
+
+```bash
+python 04_predict_race.py grid_qatar.csv        # writes qatar_dnf_predictions.csv
+python 01_fetch_data.py                         # after the race: pull in the result
+python 05_compare_results.py                    # prediction vs reality
+python 05_compare_results.py race_brazil.json   # or compare an earlier race
+```
+
+### Grid file format
 
 ```csv
 driver_code,grid,same_team_as
 HAM,1,
 RUS,2,
 ...
-HIR,19,BEA
+CAM,18,BEA
 ```
-*Use `0` or back-of-grid index for pit lane starts. `same_team_as` is used for reserve or new drivers lacking historical data.*
+*Enter each driver's official starting position and use `0` for a pit lane start. `same_team_as` is only needed for a driver with no race history, and gives them a teammate's team stats.*
 
 ---
 
@@ -241,31 +277,41 @@ HIR,19,BEA
 
 ```text
 ├── .gitignore                    # Local environment, cache, and virtualenv ignores
+├── README.md                     # This file
 ├── 01_fetch_data.py              # Ingests race data from Jolpica-F1 API
 ├── features.py                   # Feature engineering logic shared across modules
 ├── 02_build_features.py          # Compiles modeling dataset
 ├── 03_train_model.py             # Trains models and generates benchmark metrics
 ├── 04_predict_race.py            # Generates pre-race DNF probabilities for an upcoming GP
 ├── 05_compare_results.py         # Evaluates predictions against official race classifications
+├── race.json                     # Settings for the race being predicted (current race)
+├── race_brazil.json              # Settings used for the São Paulo GP
+├── race_qatar.json               # Settings used for the Qatar GP
 ├── grid_template.csv             # Template for entering race grid positions
-├── grid_brazil.csv               # Input grid configuration for the São Paulo GP
-├── brazil_dnf_predictions.csv    # Official model forecast output for São Paulo
-├── mexico_dnf_predictions.csv    # Official model forecast output for Mexico City
-└── mexico_comparison.csv         # Post-race performance verification for Mexico City
+├── grid.csv                      # Grid file used for the Mexico City GP
+├── grid_brazil.csv               # Grid file used for the São Paulo GP
+├── grid_qatar.csv                # Grid file used for the Qatar GP
+├── mexico_dnf_predictions.csv    # Model forecast for Mexico City
+├── mexico_comparison.csv         # Post-race verification for Mexico City
+├── brazil_dnf_predictions.csv    # Model forecast for São Paulo
+├── brazil_comparison.csv         # Post-race verification for São Paulo
+└── qatar_dnf_predictions.csv     # Model forecast for Qatar
 ```
 
 ---
 
 ## ⚠️ Limitations & Next Steps
 
-- **Inherent Stochasticity:** First-lap contacts, unpredictable weather swings, and puncture-causing debris have weak statistical correlation with historical rolling reliability.
+- **Inherent Stochasticity:** First-lap contacts, unpredictable weather swings, and puncture-causing debris have weak statistical correlation with historical rolling reliability. The model has no weather input, which matters most in wet races.
 - **New Regulation Cycles:** Multi-year baseline metrics face structural degradation during major engine or aero regulation shifts.
-- **Model Blending:** The pipeline currently uses an unweighted average of Logistic Regression and HistGradientBoosting; tuning weights based on out-of-sample log loss is planned.
+- **Grid Quality:** Forecasts are only as good as the starting grid entered. Provisional grids can differ from the final FIA grid, which affected both the Mexico and São Paulo forecasts.
+- **Small Samples:** A single race has only a handful of retirements, so per-race results are a sanity check, not proof. The model overshot in São Paulo and undershot in Mexico.
+- **Model Blending:** The pipeline currently uses an unweighted average of Logistic Regression and HistGradientBoosting, but only the two models were tested separately. Evaluating the blend, or tuning weights on out-of-sample log loss, is the next step.
 - **Failure Mode Separation:** Splitting mechanical dropouts from driver accidents into separate multi-class or distinct survival models.
 
 ---
 
 ## 📜 Acknowledgments
 
-- Race telemetry and historical classifications provided by the **Jolpica-F1** project.
+- Race classifications and historical results provided by the **Jolpica-F1** project.
 - Built using **pandas**, **scikit-learn**, and Python.

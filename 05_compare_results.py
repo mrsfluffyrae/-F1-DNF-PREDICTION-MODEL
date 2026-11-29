@@ -2,7 +2,8 @@
 STEP 5: After the race, compare the prediction with what actually happened.
 
 Run it AFTER `python 01_fetch_data.py` has pulled the race into your data:
-    python 05_compare_results.py
+    python 05_compare_results.py                  (uses race.json)
+    python 05_compare_results.py race_brazil.json (compare an earlier race)
 
 It produces:
     <prefix>_comparison.csv   every driver: predicted risk vs actual outcome
@@ -20,7 +21,8 @@ from sklearn.metrics import brier_score_loss, roc_auc_score
 from features import add_label
 
 # ----------------------------------------------------------- race settings
-with open("race.json") as f:
+RACE_FILE = sys.argv[1] if len(sys.argv) > 1 else "race.json"   # optional argument
+with open(RACE_FILE) as f:
     race_cfg = json.load(f)
 SEASON = race_cfg["season"]
 CIRCUIT_ID = race_cfg["circuit_id"]
