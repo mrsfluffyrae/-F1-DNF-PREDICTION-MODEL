@@ -15,9 +15,21 @@ Built around the modern turbo-hybrid and current regulation eras, it can generat
 | **Mexico City GP** | [`mexico_dnf_predictions.csv`](mexico_dnf_predictions.csv) | [`mexico_comparison.csv`](mexico_comparison.csv) | Completed |
 | **São Paulo GP** | [`brazil_dnf_predictions.csv`](brazil_dnf_predictions.csv) | [`brazil_comparison.csv`](brazil_comparison.csv) | Completed (forecast tagged pre-race) |
 | **Las Vegas GP** | None | None | Not predicted (missed the window) |
-| **Qatar GP** | [`qatar_dnf_predictions.csv`](qatar_dnf_predictions.csv) | *Pending* | Forecast made, race result pending |
+| **Qatar GP** | [`qatar_dnf_predictions.csv`](qatar_dnf_predictions.csv) | [`qatar_comparison.csv`](qatar_comparison.csv) | Completed |
+| **Abu Dhabi GP** | *Not yet made* | *Pending* | Upcoming (final race of 2026) |
 
 > **About Las Vegas:** I didn't make a forecast for the Las Vegas GP. I'm leaving the gap visible instead of back-filling it, because a prediction made after the result isn't a prediction.
+
+### Scorecard (three predicted races)
+
+| Race | Expected DNFs | Actual | Model's 3 riskiest drivers that failed to finish |
+| :--- | :---: | :---: | :--- |
+| Mexico City | 3.2 | 5 | 2 of 3 (Stroll, Bottas) |
+| São Paulo | 3.3 | 2 | 2 of 3 (Bottas did not start, Stroll retired) |
+| Qatar | 3.65 | 3 | 2 of 3 (Stroll, Alonso) |
+| **Total** | **~10.2** | **10** | **6 of 9 (67%)** |
+
+Across the three races, 6 of the model's 9 top-three picks failed to finish (67%), against 10 of 66 entries (15%) for the whole field. The total number of failures it expected (about 10.2) landed almost exactly on the 10 that happened. Two caveats: nine picks is a tiny sample, and Stroll and Bottas appear in all three top-three lists, so a lot of the skill is simply "Aston Martin and Cadillac have been unreliable this season". The model is better at spotting unreliable cars than at predicting individual crashes.
 
 ---
 
@@ -155,7 +167,26 @@ Pre-race predictions for the race at Lusail, using the FIA-confirmed starting gr
 - **Expected number of DNFs this race (sum of probabilities):** `3.65`
 - **Highest risk:** Stroll (41%), Bottas (37%), Alonso (35%) and Pérez (27%), the same two struggling teams as in previous races, with Aston Martin's team DNF rate (0.55 over the last 10 events) the highest on the grid.
 - **Biggest model disagreements:** Hamilton (12% logistic vs 4% boosting) and Verstappen (10% vs 3%). When the two models disagree this much, treat the blend as a hedge rather than a precise number.
-- **Result:** *pending.* This section will be updated with the comparison after the race.
+### Actual Race Outcome
+
+Antonelli won, Russell was second despite debris damage to his floor, and Piastri completed the podium. **Three drivers retired**: Stroll and Alonso (an Aston Martin double retirement, Alonso with a battery issue) and Lindblad (damage after an opening-lap off, out on lap 12).
+
+| Risk Rank (of 22) | Driver | Predicted Risk | Actual Outcome |
+| :---: | :--- | :---: | :--- |
+| **1** | STR | 41% | **DNF** (retired mid-race) |
+| **2** | BOT | 37% | Finished (P19, three laps down) |
+| **3** | ALO | 35% | **DNF** (battery issue) |
+| **4** | PER | 27% | Finished (P18) |
+| **14** | LIN | 12% | **DNF** (damage after opening-lap off) |
+| **18 to 22** | NOR, ANT, HAM, VER, RUS | 6% to 8% | All finished (P5, P1, P6, P4, P2) |
+
+- **Two of the model's top three retired** (Stroll and Alonso). Bottas finished, but three laps down. The label counts lapped cars as finishers, so that's a miss, not a hit.
+- The model expected 3.65 retirements against 3 actual, the closest of the three races.
+- **All five of the lowest-risk drivers finished**, including Russell, whose damaged car still came home second.
+- Lindblad's retirement (rank 14) came from an opening-lap incident, which is the kind of event no pre-race data can predict.
+- Full per-driver breakdown is in [`qatar_comparison.csv`](qatar_comparison.csv).
+
+![Qatar GP: predicted risk vs what happened](qatar_dnf_chart.png)
 
 ---
 
@@ -331,7 +362,9 @@ CAM,18,BEA
 ├── mexico_comparison.csv         # Post-race verification for Mexico City
 ├── brazil_dnf_predictions.csv    # Model forecast for São Paulo
 ├── brazil_comparison.csv         # Post-race verification for São Paulo
-└── qatar_dnf_predictions.csv     # Model forecast for Qatar
+├── qatar_dnf_predictions.csv     # Model forecast for Qatar
+├── qatar_comparison.csv          # Post-race verification for Qatar
+└── qatar_dnf_chart.png           # Chart of predicted risk vs outcome for Qatar
 ```
 
 ---
@@ -341,6 +374,7 @@ CAM,18,BEA
 - **Inherent Stochasticity:** First-lap contacts, unpredictable weather swings, and puncture-causing debris have weak statistical correlation with historical rolling reliability. The model has no weather input, which matters most in wet races.
 - **New Regulation Cycles:** Multi-year baseline metrics face structural degradation during major engine or aero regulation shifts.
 - **Grid Quality:** Forecasts are only as good as the starting grid entered. Provisional grids can differ from the final FIA grid, which affected both the Mexico and São Paulo forecasts.
+- **Same Names at the Top:** Stroll, Bottas and Alonso fill most of the top-risk slots, so the model largely reflects team reliability. It has little to say about one-off incidents like Lindblad's.
 - **Small Samples:** A single race has only a handful of retirements, so per-race results are a sanity check, not proof. The model overshot in São Paulo and undershot in Mexico.
 - **Model Blending:** The pipeline currently uses an unweighted average of Logistic Regression and HistGradientBoosting, but only the two models were tested separately. Evaluating the blend, or tuning weights on out-of-sample log loss, is the next step.
 - **Failure Mode Separation:** Splitting mechanical dropouts from driver accidents into separate multi-class or distinct survival models.
