@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abu Dhabi GP 2026 • Win vs. DNF Predictor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fdf8fb;
+      --card: #ffffff;
+      --pink: #f4a8c8;
+      --purple: #b8a4e8;
+      --matcha: #9fd3b6;
+      --coral: #f79c8b;
+      --text: #2d2638;
+      --muted: #7a7089;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #fdf6fa 0%, #f4f1fc 50%, #f1f9f4 100%);
+      color: var(--text);
+      padding: 28px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 30px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(184, 164, 232, 0.14);
+      border: 1px solid rgba(244, 168, 200, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .pill {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .bento {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 860px) { .bento { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(45, 38, 56, 0.05);
+      border: 1px solid rgba(184, 164, 232, 0.25);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+    .chart-box { position: relative; height: 390px; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 6px;
+      border-bottom: 1px solid #f0eaf5;
+    }
+    td { padding: 10px 6px; border-bottom: 1px solid #f7f3fa; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: rgba(159, 211, 182, 0.3);
+      color: #276646;
+    }
+    .dnf-tag { color: #d65a47; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Abu Dhabi GP 2026 • Pace vs. DNF Risk</h1>
+        <div class="subtitle">Adjusted Win % = Raw Win % × (1 − DNF Risk %)</div>
+      </div>
+      <span class="pill">Interactive Model Fusion</span>
+    </header>
+
+    <div class="bento">
+      <div class="card">
+        <h2>Win Pace vs. DNF Risk Bubble Map</h2>
+        <p>Hover over any bubble to inspect driver stats. Bigger bubbles = higher realistic win chance.</p>
+        <div class="chart-box">
+          <canvas id="raceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top Contenders Leaderboard</h2>
+        <p>Ranked by realistic survival-adjusted win probability</p>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Driver</th>
+              <th>Raw Win</th>
+              <th>DNF Risk</th>
+              <th>Adjusted</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const drivers = [{"driver_code": "ANT", "constructor_id": "mercedes", "grid": 2, "win_pct": 39.03, "dnf_pct": 7.91, "adj_pct": 35.95}, {"driver_code": "HAD", "constructor_id": "red_bull", "grid": 1, "win_pct": 25.25, "dnf_pct": 7.58, "adj_pct": 23.34}, {"driver_code": "VER", "constructor_id": "red_bull", "grid": 4, "win_pct": 19.57, "dnf_pct": 6.57, "adj_pct": 18.28}, {"driver_code": "RUS", "constructor_id": "mercedes", "grid": 3, "win_pct": 7.29, "dnf_pct": 8.28, "adj_pct": 6.69}, {"driver_code": "PIA", "constructor_id": "mclaren", "grid": 5, "win_pct": 2.12, "dnf_pct": 10.41, "adj_pct": 1.9}, {"driver_code": "NOR", "constructor_id": "mclaren", "grid": 7, "win_pct": 2.08, "dnf_pct": 9.05, "adj_pct": 1.9}, {"driver_code": "HAM", "constructor_id": "ferrari", "grid": 6, "win_pct": 1.75, "dnf_pct": 6.23, "adj_pct": 1.64}, {"driver_code": "LEC", "constructor_id": "ferrari", "grid": 8, "win_pct": 1.0, "dnf_pct": 12.03, "adj_pct": 0.88}, {"driver_code": "LAW", "constructor_id": "rb", "grid": 10, "win_pct": 0.4, "dnf_pct": 16.36, "adj_pct": 0.33}, {"driver_code": "GAS", "constructor_id": "alpine", "grid": 11, "win_pct": 0.25, "dnf_pct": 13.99, "adj_pct": 0.21}, {"driver_code": "LIN", "constructor_id": "rb", "grid": 9, "win_pct": 0.22, "dnf_pct": 13.13, "adj_pct": 0.19}, {"driver_code": "HUL", "constructor_id": "audi", "grid": 12, "win_pct": 0.21, "dnf_pct": 12.85, "adj_pct": 0.19}, {"driver_code": "COL", "constructor_id": "alpine", "grid": 13, "win_pct": 0.16, "dnf_pct": 16.36, "adj_pct": 0.13}, {"driver_code": "BOR", "constructor_id": "audi", "grid": 16, "win_pct": 0.13, "dnf_pct": 16.61, "adj_pct": 0.11}, {"driver_code": "SAI", "constructor_id": "williams", "grid": 15, "win_pct": 0.11, "dnf_pct": 11.74, "adj_pct": 0.1}, {"driver_code": "BEA", "constructor_id": "haas", "grid": 14, "win_pct": 0.11, "dnf_pct": 15.74, "adj_pct": 0.09}, {"driver_code": "ALB", "constructor_id": "williams", "grid": 17, "win_pct": 0.07, "dnf_pct": 18.35, "adj_pct": 0.06}, {"driver_code": "CAM", "constructor_id": "haas", "grid": 18, "win_pct": 0.06, "dnf_pct": 16.32, "adj_pct": 0.05}, {"driver_code": "ALO", "constructor_id": "aston_martin", "grid": 19, "win_pct": 0.05, "dnf_pct": 34.44, "adj_pct": 0.04}, {"driver_code": "PER", "constructor_id": "cadillac", "grid": 22, "win_pct": 0.04, "dnf_pct": 18.08, "adj_pct": 0.03}, {"driver_code": "BOT", "constructor_id": "cadillac", "grid": 21, "win_pct": 0.04, "dnf_pct": 16.66, "adj_pct": 0.03}, {"driver_code": "STR", "constructor_id": "aston_martin", "grid": 20, "win_pct": 0.04, "dnf_pct": 38.01, "adj_pct": 0.03}];
+    const palette = ['#f4a8c8', '#b8a4e8', '#9fd3b6', '#f79c8b', '#8ecae6', '#cdb4db'];
+
+    // Populate Leaderboard (Top 8)
+    const tbody = document.getElementById('leaderboard');
+    drivers.slice(0, 8).forEach((d, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${idx + 1}</strong></td>
+        <td><strong>${d.driver_code}</strong> <span style="color:#8b8199;font-size:0.75rem;">(P${d.grid})</span></td>
+        <td>${d.win_pct}%</td>
+        <td class="dnf-tag">${d.dnf_pct}%</td>
+        <td><span class="badge">${d.adj_pct}%</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Build Interactive Bubble Chart
+    const ctx = document.getElementById('raceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bubble',
+      data: {
+        datasets: drivers.map((d, i) => ({
+          label: d.driver_code,
+          data: [{
+            x: d.win_pct,
+            y: d.dnf_pct,
+            r: Math.max(7, d.adj_pct * 0.95 + 6),
+            driver: d
+          }],
+          backgroundColor: palette[i % palette.length] + 'CC',
+          borderColor: '#2d2638',
+          borderWidth: 1.2
+        }))
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#2d2638',
+            padding: 12,
+            cornerRadius: 12,
+            callbacks: {
+              label: (context) => {
+                const d = context.raw.driver;
+                return [
+                  ` Driver: ${d.driver_code} (Grid P${d.grid})`,
+                  ` Raw Win %: ${d.win_pct}%`,
+                  ` DNF Risk %: ${d.dnf_pct}%`,
+                  ` Realistic Win %: ${d.adj_pct}%`
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Raw Win Probability (%) → Faster', font: { weight: 'bold' } },
+            grid: { color: 'rgba(184, 164, 232, 0.18)' }
+          },
+          y: {
+            title: { display: true, text: 'DNF Risk (%) → Higher Retirement Risk', font: { weight: 'bold' } },
+            grid: { color: 'rgba(184, 164, 232, 0.18)' }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
