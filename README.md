@@ -16,7 +16,7 @@ Built around the modern turbo-hybrid and current regulation eras, it can generat
 | **São Paulo GP** | [`brazil_dnf_predictions.csv`](brazil_dnf_predictions.csv) | [`brazil_comparison.csv`](brazil_comparison.csv) | Completed (forecast tagged pre-race) |
 | **Las Vegas GP** | None | None | Not predicted (missed the window) |
 | **Qatar GP** | [`qatar_dnf_predictions.csv`](qatar_dnf_predictions.csv) | [`qatar_comparison.csv`](qatar_comparison.csv) | Completed |
-| **Abu Dhabi GP** | *Not yet made* | *Pending* | Upcoming (final race of 2026) |
+| **Abu Dhabi GP** | [`abudhabi_dnf_predictions.csv`](abudhabi_dnf_predictions.csv) | *Pending* | Forecast made, race pending (final race of 2026) |
 
 > **About Las Vegas:** I didn't make a forecast for the Las Vegas GP. I'm leaving the gap visible instead of back-filling it, because a prediction made after the result isn't a prediction.
 
@@ -132,6 +132,45 @@ Top 15 riskiest predictions flagged by logistic regression in test evaluation (5
 | 2026 | 10 | Belgian Grand Prix | ALO | 22 | Lapped | 0 | 27.0% |
 | 2026 | 15 | Azerbaijan Grand Prix | STR | 22 | Retired | 1 | 26.9% |
 | 2026 | 6 | Monaco Grand Prix | STR | 22 | Retired | 1 | 26.8% |
+
+---
+
+## 🇦🇪 Forecast: 2026 Abu Dhabi Grand Prix (2026-12-06)
+
+Pre-race predictions for the season finale at Yas Marina, using the starting grid as published after qualifying (no penalties had been confirmed at the time):
+
+| Driver | Constructor | Grid | P(DNF) | P(Logistic) | P(Boosting) | Driver DNF (Last 10) | Team DNF (Last 10) | Team DNF (Season Prior) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **STR** | Aston Martin | 20 | **0.38** | 0.34 | 0.42 | 0.70 | 0.60 | 0.52 |
+| **ALO** | Aston Martin | 19 | **0.34** | 0.34 | 0.35 | 0.50 | 0.60 | 0.52 |
+| **ALB** | Williams | 17 | **0.18** | 0.20 | 0.17 | 0.40 | 0.25 | 0.25 |
+| **PER** | Cadillac | 22 | **0.18** | 0.28 | 0.08 | 0.20 | 0.35 | 0.39 |
+| **BOT** | Cadillac | 21 | **0.17** | 0.26 | 0.08 | 0.50 | 0.35 | 0.39 |
+| **BOR** | Audi | 16 | **0.17** | 0.16 | 0.17 | 0.10 | 0.05 | 0.14 |
+| **COL** | Alpine | 13 | **0.16** | 0.16 | 0.16 | 0.30 | 0.20 | 0.11 |
+| **LAW** | RB | 10 | **0.16** | 0.14 | 0.18 | 0.00 | 0.15 | 0.11 |
+| **CAM** | Haas | 18 | **0.16** | 0.19 | 0.13 | 0.00 | 0.10 | 0.16 |
+| **BEA** | Haas | 14 | **0.16** | 0.16 | 0.16 | 0.20 | 0.10 | 0.16 |
+| **GAS** | Alpine | 11 | **0.14** | 0.14 | 0.14 | 0.10 | 0.20 | 0.11 |
+| **LIN** | RB | 9 | **0.13** | 0.13 | 0.13 | 0.30 | 0.15 | 0.11 |
+| **HUL** | Audi | 12 | **0.13** | 0.13 | 0.13 | 0.00 | 0.05 | 0.14 |
+| **LEC** | Ferrari | 8 | **0.12** | 0.11 | 0.13 | 0.10 | 0.10 | 0.09 |
+| **SAI** | Williams | 15 | **0.12** | 0.18 | 0.05 | 0.10 | 0.25 | 0.25 |
+| **PIA** | McLaren | 5 | **0.10** | 0.10 | 0.11 | 0.00 | 0.05 | 0.16 |
+| **NOR** | McLaren | 7 | **0.09** | 0.10 | 0.08 | 0.10 | 0.05 | 0.16 |
+| **RUS** | Mercedes | 3 | **0.08** | 0.08 | 0.08 | 0.10 | 0.05 | 0.09 |
+| **ANT** | Mercedes | 2 | **0.08** | 0.09 | 0.07 | 0.00 | 0.05 | 0.09 |
+| **HAD** | Red Bull | 1 | **0.08** | 0.08 | 0.07 | 0.00 | 0.00 | 0.14 |
+| **VER** | Red Bull | 4 | **0.07** | 0.08 | 0.05 | 0.00 | 0.00 | 0.14 |
+| **HAM** | Ferrari | 6 | **0.06** | 0.10 | 0.03 | 0.10 | 0.10 | 0.09 |
+
+- **Expected number of DNFs this race (sum of probabilities):** `3.3`
+- **Historical field baseline:** `3.7`
+- **Highest risk:** Stroll (38%) and Alonso (34%), well clear of everyone else. Aston Martin's team DNF rate over its last 10 events (0.60) is the highest on the grid.
+- **Cadillac drops down the list.** Pérez and Bottas were in the top four in the last two races, but fall to 18% and 17% here because the models disagree sharply: logistic says 28% and 26%, boosting says 8% for both. Treat those blends as a wide range, not a point estimate.
+- **Other big disagreements:** Sainz (18% vs 5%) and Hamilton (10% vs 3%).
+- **The middle of the field is flat.** Fourteen drivers sit between 10% and 18%, so the ranking below the top two is weak evidence.
+- **Result:** *pending.* This section will be updated with the comparison after the race.
 
 ---
 
@@ -354,17 +393,20 @@ CAM,18,BEA
 ├── race.json                     # Settings for the race being predicted (current race)
 ├── race_brazil.json              # Settings used for the São Paulo GP
 ├── race_qatar.json               # Settings used for the Qatar GP
+├── race_abudhabi.json            # Settings used for the Abu Dhabi GP
 ├── grid_template.csv             # Template for entering race grid positions
 ├── grid.csv                      # Grid file used for the Mexico City GP
 ├── grid_brazil.csv               # Grid file used for the São Paulo GP
 ├── grid_qatar.csv                # Grid file used for the Qatar GP
+├── grid_abudhabi.csv             # Grid file used for the Abu Dhabi GP
 ├── mexico_dnf_predictions.csv    # Model forecast for Mexico City
 ├── mexico_comparison.csv         # Post-race verification for Mexico City
 ├── brazil_dnf_predictions.csv    # Model forecast for São Paulo
 ├── brazil_comparison.csv         # Post-race verification for São Paulo
 ├── qatar_dnf_predictions.csv     # Model forecast for Qatar
 ├── qatar_comparison.csv          # Post-race verification for Qatar
-└── qatar_dnf_chart.png           # Chart of predicted risk vs outcome for Qatar
+├── qatar_dnf_chart.png           # Chart of predicted risk vs outcome for Qatar
+└── abudhabi_dnf_predictions.csv  # Model forecast for Abu Dhabi
 ```
 
 ---
