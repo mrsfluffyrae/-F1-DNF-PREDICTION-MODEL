@@ -5522,3 +5522,69 @@ season,round,race_name,circuit_id,date,driver_id,driver_code,constructor_id,grid
 2026,19,Mexico City Grand Prix,rodriguez,2026-11-01,bottas,BOT,cadillac,21,20,42,Retired
 2026,19,Mexico City Grand Prix,rodriguez,2026-11-01,stroll,STR,aston_martin,19,21,5,Retired
 2026,19,Mexico City Grand Prix,rodriguez,2026-11-01,alonso,ALO,aston_martin,17,22,5,Retired
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,norris,NOR,mclaren,1,1,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,max_verstappen,VER,red_bull,21,2,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,hadjar,HAD,red_bull,5,3,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,russell,RUS,mercedes,7,4,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,antonelli,ANT,mercedes,2,5,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,piastri,PIA,mclaren,10,6,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,lawson,LAW,rb,3,7,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,leclerc,LEC,ferrari,14,8,71,Finished
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,hamilton,HAM,ferrari,20,9,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,hulkenberg,HUL,audi,4,10,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,arvid_lindblad,LIN,rb,18,11,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,alonso,ALO,aston_martin,8,12,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,colapinto,COL,alpine,13,13,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,gasly,GAS,alpine,15,14,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,albon,ALB,williams,9,15,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,bortoleto,BOR,audi,19,16,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,bearman,BEA,haas,6,17,70,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,perez,PER,cadillac,22,18,69,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,sainz,SAI,williams,12,19,69,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,rafael_camara,CAM,haas,11,20,69,Lapped
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,stroll,STR,aston_martin,16,21,30,Retired
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08,bottas,BOT,cadillac,17,22,0,Did not start
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,max_verstappen,VER,red_bull,1,1,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,norris,NOR,mclaren,3,2,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,piastri,PIA,mclaren,17,3,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,antonelli,ANT,mercedes,6,4,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,gasly,GAS,alpine,8,5,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,colapinto,COL,alpine,9,6,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,hamilton,HAM,ferrari,11,7,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,sainz,SAI,williams,20,8,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,russell,RUS,mercedes,2,9,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,leclerc,LEC,ferrari,10,10,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,hulkenberg,HUL,audi,12,11,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,bortoleto,BOR,audi,13,12,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,bearman,BEA,haas,22,13,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,lawson,LAW,rb,7,14,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,hadjar,HAD,red_bull,4,15,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,rafael_camara,CAM,haas,15,16,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,stroll,STR,aston_martin,21,17,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,bottas,BOT,cadillac,19,18,50,Finished
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,alonso,ALO,aston_martin,18,19,49,Retired
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,arvid_lindblad,LIN,rb,5,20,19,Retired
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,perez,PER,cadillac,16,21,17,Retired
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22,albon,ALB,williams,14,22,0,Did not start
+2026,22,Qatar Grand Prix,losail,2026-11-29,antonelli,ANT,mercedes,2,1,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,russell,RUS,mercedes,1,2,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,piastri,PIA,mclaren,4,3,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,max_verstappen,VER,red_bull,6,4,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,norris,NOR,mclaren,3,5,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,hamilton,HAM,ferrari,9,6,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,leclerc,LEC,ferrari,7,7,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,hadjar,HAD,red_bull,5,8,57,Finished
+2026,22,Qatar Grand Prix,losail,2026-11-29,lawson,LAW,rb,10,9,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,bortoleto,BOR,audi,13,10,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,bearman,BEA,haas,11,11,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,hulkenberg,HUL,audi,15,12,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,colapinto,COL,alpine,14,13,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,gasly,GAS,alpine,12,14,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,sainz,SAI,williams,16,15,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,rafael_camara,CAM,haas,18,16,56,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,albon,ALB,williams,17,17,55,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,perez,PER,cadillac,22,18,55,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,bottas,BOT,cadillac,21,19,54,Lapped
+2026,22,Qatar Grand Prix,losail,2026-11-29,alonso,ALO,aston_martin,19,20,34,Retired
+2026,22,Qatar Grand Prix,losail,2026-11-29,stroll,STR,aston_martin,20,21,25,Retired
+2026,22,Qatar Grand Prix,losail,2026-11-29,arvid_lindblad,LIN,rb,8,22,12,Retired
